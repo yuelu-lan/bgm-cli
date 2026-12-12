@@ -14,7 +14,7 @@ Or run one-off without installing:
 npx bgm-cli --help
 ```
 
-Requires Node `>=20`.
+Requires Node `>=22.19.0`.
 
 ## Config File Location
 

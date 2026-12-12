@@ -19,7 +19,7 @@ Bangumi（番组计划）命令行工具。搜索条目、查看详情、批量�
 npm install -g bgm-cli
 ```
 
-需要 Node.js >= 20。
+需要 Node.js >= 22.19.0。
 
 ## 代理配置
 

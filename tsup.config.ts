@@ -4,7 +4,7 @@ import pkg from './package.json' with { type: 'json' };
 export default defineConfig({
   entry: ['src/index.ts'],
   format: ['esm'],
-  target: 'node20',
+  target: 'node22',
   platform: 'node',
   bundling: true,
   skipNodeModulesBundle: true,
