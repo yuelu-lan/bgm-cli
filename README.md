@@ -62,7 +62,7 @@ bgm search "孤独摇滚" --sort rank --type 2 --limit 5
 | `-s, --sort <sort>` | 排序规则：`match`（默认，相关度）/ `rank`（排名）/ `score`（评分）/ `heat`（收藏数） |
 | `-t, --type <type...>` | 条目类型 ID，多值（见下表） |
 | `--tag <tag...>` | 标签筛选（且关系） |
-| `--nsfw [bool]` | 是否包含 NSFW 内容 |
+| `--nsfw [bool]` | R18 筛选：`true` 仅返回 R18、`false` 仅返回非 R18、省略则返回全部（无权限账号会被服务端忽略） |
 | `-l, --limit <n>` | 每页数量（默认 10） |
 | `-o, --offset <n>` | 偏移量（默认 0，用于翻页） |
 | `-f, --format <format>` | 输出格式：`text` / `json` / `markdown`（默认 text） |
@@ -188,7 +188,7 @@ bgm search "孤独摇滚" --format json 2>/dev/null | jq '.data | length'
 | 0 | 成功 |
 | 2 | 401 未授权（token 缺失或失效） |
 | 3 | 404 未找到 |
-| 4 | 其他 4xx 客户端错误 |
+| 4 | 其他 4xx 客户端错误（含 403：账号邮箱未验证 / 账号封禁或注销） |
 | 5 | 5xx 服务端错误 |
 | 6 | 网络错误或请求超时 |
 | 7 | 配置错误（解析失败 / 未知配置项 / format 非法） |
@@ -222,12 +222,14 @@ echo $?   # 3
 ## 开发
 
 ```bash
-pnpm install          # 安装依赖
-pnpm gen:types        # 从 open-api/v0.yaml 重新生成类型
-pnpm test             # 运行测试
-pnpm typecheck        # 类型检查
-pnpm build            # 构建 dist/
-pnpm dev              # watch 模式构建
+pnpm install                 # 安装依赖
+pnpm sync:openapi            # 从上游同步 open-api/v0.yaml 并重新生成类型
+pnpm sync:openapi -- --check # 仅检查上游 OpenAPI 是否有更新（不修改文件）
+pnpm gen:types               # 从本地 open-api/v0.yaml 重新生成类型
+pnpm test                    # 运行测试
+pnpm typecheck               # 类型检查
+pnpm build                   # 构建 dist/
+pnpm dev                     # watch 模式构建
 ```
 
 本地调试：

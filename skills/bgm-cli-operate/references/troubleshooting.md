@@ -9,7 +9,7 @@
 | 1 | Unexpected error | Read stderr message |
 | 2 | 401 Unauthorized | `bgm config set token <value>` |
 | 3 | 404 Not Found | Verify the subject id |
-| 4 | Other 4xx client error | Read stderr message |
+| 4 | Other 4xx client error (incl. 403 Forbidden) | Read stderr message (e.g. verify email or check account status on 403) |
 | 5 | 5xx server error | Retry after a moment |
 | 6 | Network error / timeout (10s) | Check `HTTPS_PROXY` and connectivity |
 | 7 | ConfigError (incl. invalid `--format`) | Verify `--format` value, check config file |
@@ -34,6 +34,15 @@ Public search/subject/export endpoints work anonymously. A 401 means a protected
 bgm config set token <your_access_token>
 bgm config get token   # verify it was saved (masked)
 ```
+
+### 403 Forbidden (exit 4)
+
+Unlike 401 (missing/invalid token, exit 2), a 403 from Bangumi `/v0` indicates the authenticated account is rejected by the server:
+
+- `you need to verify your email`: the account's email address is unverified; verify it on Bangumi before retrying.
+- `account is banned`: the account is banned or deleted.
+
+Resetting the token alone will not resolve a 403; report the exact stderr message to the user.
 
 ### 404 Not Found (exit 3)
 

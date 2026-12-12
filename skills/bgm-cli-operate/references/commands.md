@@ -32,6 +32,7 @@ bgm --format json search "EVA" --type 2 --sort rank --limit 10
 Notes:
 
 - `--type` filters by subject type id (2=动画, 1=书籍, 3=音乐, 4=游戏, 6=三次元)
+- `--nsfw` controls R18 filtering: `true` returns R18 only, `false` returns non-R18 only, omitted returns all (ignored by server when account lacks permission)
 - `--sort rank` adds a `rank` column (text/markdown); `--sort heat` adds a `collection` column; `match`/`score` add none
 - `--limit` / `--offset` pass through to the API (no auto-pagination)
 - `--format json` returns `{ total, data: Subject[] }` with complete fields per subject

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { http, HttpResponse } from 'msw';
 import { server } from './setup.js';
-import { runCli, exitCodeFor } from '../cli.js';
+import { runCli, exitCodeFor, createProgram } from '../cli.js';
 import { ApiError } from '../api/client.js';
 import { ConfigError } from '../config/load.js';
 
@@ -15,6 +15,7 @@ describe('exitCodeFor', () => {
     expect(exitCodeFor(new ApiError(401, 'unauthorized'))).toBe(2);
     expect(exitCodeFor(new ApiError(404, 'not found'))).toBe(3);
     expect(exitCodeFor(new ApiError(400, 'bad request'))).toBe(4);
+    expect(exitCodeFor(new ApiError(403, 'you need to verify your email'))).toBe(4);
     expect(exitCodeFor(new ApiError(429, 'rate limited'))).toBe(4);
     expect(exitCodeFor(new ApiError(500, 'server error'))).toBe(5);
     expect(exitCodeFor(new ApiError(503, 'unavailable'))).toBe(5);
@@ -251,6 +252,8 @@ describe('CLI integration (runCli)', () => {
 
   it.each([
     { status: 401, expectedCode: 2, description: 'unauthorized' },
+    { status: 403, expectedCode: 4, description: 'you need to verify your email' },
+    { status: 403, expectedCode: 4, description: 'account is banned' },
     { status: 404, expectedCode: 3, description: 'not found' },
     { status: 500, expectedCode: 5, description: 'internal error' },
   ])('returns exit code $expectedCode on HTTP $status with clean stdout', async ({ status, expectedCode, description }) => {
@@ -265,6 +268,20 @@ describe('CLI integration (runCli)', () => {
     expect(code).toBe(expectedCode);
     expect(stdout).toBe('');
     expect(stderr).toContain(`bgm: ${description}`);
+  });
+
+  it('documents three-state --nsfw semantics in search and export search help', () => {
+    const program = createProgram();
+    const searchHelp = program.commands.find((c) => c.name() === 'search')?.helpInformation() ?? '';
+    const exportCmd = program.commands.find((c) => c.name() === 'export');
+    const exportSearchHelp = exportCmd?.commands.find((c) => c.name() === 'search')?.helpInformation() ?? '';
+
+    for (const help of [searchHelp, exportSearchHelp]) {
+      const normalized = help.replace(/\s+/g, ' ');
+      expect(normalized).toContain('true = R18 only');
+      expect(normalized).toContain('false = non-R18 only');
+      expect(normalized).toContain('omit = all');
+    }
   });
 
   it('returns exit code 6 on network error with clean stdout', async () => {

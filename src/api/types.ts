@@ -2088,7 +2088,7 @@ export interface components {
              * Total Count
              * @description 此标签在所有条目中的使用总次数
              */
-            total_cont: number;
+            total_count: number;
         }[];
         /**
          * SubjectType

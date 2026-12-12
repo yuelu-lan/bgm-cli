@@ -1,5 +1,5 @@
 import { ProxyAgent, setGlobalDispatcher } from 'undici';
-import type { paths } from './types.js';
+import type { components, paths } from './types.js';
 
 let proxyConfigured = false;
 function ensureProxyDispatcher(): void {
@@ -30,16 +30,14 @@ interface ClientOptions {
   timeoutMs?: number;
 }
 
-type SearchResult = paths['/v0/search/subjects']['post']['responses']['200']['content']['application/json'];
+type SearchSubjectsOp = paths['/v0/search/subjects']['post'];
+type SearchResult = SearchSubjectsOp['responses']['200']['content']['application/json'];
 type Subject = paths['/v0/subjects/{subject_id}']['get']['responses']['200']['content']['application/json'];
+type SearchRequestBody = NonNullable<SearchSubjectsOp['requestBody']>['content']['application/json'];
+type SearchQuery = NonNullable<SearchSubjectsOp['parameters']['query']>;
 
-export interface SearchParams {
-  keyword: string;
-  sort?: 'match' | 'heat' | 'rank' | 'score';
-  filter?: { type?: number[]; tag?: string[]; nsfw?: boolean };
-  limit?: number;
-  offset?: number;
-}
+export type SubjectType = components['schemas']['SubjectType'];
+export type SearchParams = SearchRequestBody & SearchQuery;
 
 const PKG_VERSION = process.env.PACKAGE_VERSION ?? '0.0.0-dev';
 const DEFAULT_UA = `bgm-cli/${PKG_VERSION} (https://github.com/yuelu-lan/bgm-cli)`;

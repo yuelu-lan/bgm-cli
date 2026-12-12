@@ -1,5 +1,5 @@
 import type { Command } from 'commander';
-import type { Client } from '../api/client.js';
+import type { Client, SubjectType } from '../api/client.js';
 import type { Renderable } from '../format/types.js';
 
 const SUBJECT_TYPE_LABEL: Record<number, string> = {
@@ -24,7 +24,7 @@ export async function searchAction(client: Client, args: SearchArgs): Promise<Re
   const filter =
     args.type || args.tag || args.nsfw !== undefined
       ? {
-          ...(args.type ? { type: args.type.map((t) => Number(t)) } : {}),
+          ...(args.type ? { type: args.type.map((t) => Number(t) as SubjectType) } : {}),
           ...(args.tag ? { tag: args.tag } : {}),
           ...(args.nsfw !== undefined ? { nsfw: args.nsfw } : {}),
         }
@@ -73,7 +73,7 @@ export function registerSearch(program: Command, client: Client): void {
     .option('-s, --sort <sort>', 'match | heat | rank | score')
     .option('-t, --type <type...>', 'subject type ids')
     .option('--tag <tag...>', 'tags')
-    .option('--nsfw [bool]', 'include nsfw', (v) => v !== 'false')
+    .option('--nsfw [bool]', 'R18 filter: true = R18 only, false = non-R18 only, omit = all (requires permission)', (v) => v !== 'false')
     .option('-l, --limit <n>', 'page size', '10')
     .option('-o, --offset <n>', 'page offset', '0')
     .action(async (keyword: string, opts: Record<string, unknown>) => {
