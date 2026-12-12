@@ -3,16 +3,16 @@ import { loadConfig, saveConfig, maskToken, ConfigError } from '../config/load.j
 
 const KEYS = new Set(['token', 'apiBase']);
 
-export async function configGetAction(key: string): Promise<string> {
+export async function configGetAction(key: string, configPath?: string): Promise<string> {
   if (!KEYS.has(key)) return '';
-  const cfg = loadConfig();
+  const cfg = loadConfig(configPath);
   if (key === 'token') return maskToken(cfg.token) ?? '';
   return (cfg.apiBase as string) ?? '';
 }
 
-export async function configSetAction(key: string, value: string): Promise<void> {
+export async function configSetAction(key: string, value: string, configPath?: string): Promise<void> {
   if (!KEYS.has(key)) throw new ConfigError(`未知配置项: ${key}`);
-  saveConfig({ [key]: value });
+  saveConfig({ [key]: value }, configPath);
 }
 
 export function registerConfig(program: Command): void {
@@ -20,13 +20,13 @@ export function registerConfig(program: Command): void {
   cmd
     .command('get <key>')
     .action(async (key: string) => {
-      const out = await configGetAction(key);
+      const out = await configGetAction(key, program.opts().config);
       process.stdout.write(out + '\n');
     });
   cmd
     .command('set <key> <value>')
     .action(async (key: string, value: string) => {
-      await configSetAction(key, value);
+      await configSetAction(key, value, program.opts().config);
       process.stdout.write(`已设置 ${key}\n`);
     });
 }
